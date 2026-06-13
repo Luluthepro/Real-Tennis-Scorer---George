@@ -162,6 +162,7 @@ const els = {
   receiverGames: document.getElementById("receiverGames"),
   pointServer: document.getElementById("pointServer"),
   pointReceiver: document.getElementById("pointReceiver"),
+  chaseOff: document.getElementById("chaseOff"),
   viewSummary: document.getElementById("viewSummary"),
   undo: document.getElementById("undo"),
   clearChases: document.getElementById("clearChases"),
@@ -481,6 +482,28 @@ function awardPoint(index, scoringTarget = "") {
   render();
 }
 
+function chaseOff() {
+  if (state.matchOver) {
+    state.log.unshift("Match is complete. Start a new setup to score again.");
+    render();
+    return;
+  }
+
+  const playedChase = activeChase();
+  if (!playedChase) {
+    state.log.unshift("Chase off is only available while a chase is being played.");
+    render();
+    return;
+  }
+
+  saveSnapshot();
+  syncStateFromInputs();
+  state.chases.shift();
+  if (!state.chases.length) state.lastSwapKey = "";
+  state.log.unshift(`Chase off: ${playedChase}.`);
+  render();
+}
+
 function pointLabel(index) {
   const own = state.roles[index].points;
   const other = state.roles[1 - index].points;
@@ -578,6 +601,7 @@ function render() {
   document.querySelectorAll(".point-button, .target-button").forEach((button) => {
     button.disabled = state.matchOver;
   });
+  els.chaseOff.disabled = state.matchOver || !activeChase();
   els.viewSummary.disabled = state.completedGameSummaries === 0;
 
   renderList(els.chaseList, state.chases, "No chases waiting");
@@ -679,6 +703,7 @@ function startMatch() {
 
 els.pointServer.addEventListener("click", () => awardPoint(0));
 els.pointReceiver.addEventListener("click", () => awardPoint(1));
+els.chaseOff.addEventListener("click", chaseOff);
 els.viewSummary.addEventListener("click", showSummary);
 els.undo.addEventListener("click", restoreSnapshot);
 els.clearChases.addEventListener("click", () => {

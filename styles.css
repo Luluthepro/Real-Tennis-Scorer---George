@@ -438,7 +438,7 @@ button:disabled {
 }
 
 .controls {
-  grid-template-columns: 1fr 1fr auto auto auto;
+  grid-template-columns: 1fr 1fr auto auto auto auto;
 }
 
 .controls button {
@@ -452,6 +452,13 @@ button:disabled {
 .point-button {
   background: #17211d !important;
   color: #ffffff;
+  font-weight: 700;
+}
+
+.chase-off-button {
+  background: #fff3bf !important;
+  border-color: #9d6b1d !important;
+  color: #17211d;
   font-weight: 700;
 }
 
