@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Real Tennis Scorer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="setup-panel" id="setupPanel" aria-label="Match setup">
+        <div class="setup-card">
+          <h1>Real Tennis Scorer</h1>
+
+          <div class="setup-grid">
+            <fieldset>
+              <legend>Game type</legend>
+              <label class="choice">
+                <input type="radio" name="gameType" value="singles" checked>
+                Singles
+              </label>
+              <label class="choice">
+                <input type="radio" name="gameType" value="doubles">
+                Doubles
+              </label>
+            </fieldset>
+
+            <label class="field">
+              Server name or pair
+              <input id="setupServerName" value="Server">
+            </label>
+
+            <label class="field">
+              Receiver name or pair
+              <input id="setupReceiverName" value="Receiver">
+            </label>
+
+            <label class="field">
+              Handicap advantage goes to
+              <select id="handicapAdvantage">
+                <option value="1" selected>Receiver name/pair</option>
+                <option value="0">Server name/pair</option>
+              </select>
+            </label>
+
+            <label class="field">
+              Games per set/round
+              <input id="gamesPerSet" type="number" min="1" max="20" value="6">
+            </label>
+
+            <label class="field">
+              Match format
+              <select id="bestOfSets">
+                <option value="1">Single set</option>
+                <option value="3" selected>Best of 3</option>
+                <option value="5">Best of 5</option>
+                <option value="7">Best of 7</option>
+                <option value="9">Best of 9</option>
+                <option value="11">Best of 11</option>
+              </select>
+            </label>
+
+            <label class="choice">
+              <input id="handicapGame" type="checkbox">
+              Handicap game scoring
+            </label>
+          </div>
+
+          <div class="handicap-table-wrap">
+            <table class="handicap-table" id="handicapTable">
+              <caption>Royal Tennis Court handicap table</caption>
+              <thead>
+                <tr>
+                  <th>Singles</th>
+                  <th>Doubles</th>
+                  <th>Receiving player</th>
+                  <th>Owing player</th>
+                  <th>Additional handicap</th>
+                </tr>
+              </thead>
+              <tbody id="handicapTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="setup-actions">
+            <span id="handicapPreview">Every game starts at 0-0.</span>
+            <button id="startMatch">Start match</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="scorer-view is-hidden" id="scorerView" aria-label="Scoring view">
+      <section class="scoreboard" aria-label="Match scoreboard">
+        <div class="player-card player-card--active" id="serverCard">
+          <label for="serverName" id="serverLabel">Server</label>
+          <input id="serverName" value="Server">
+          <strong id="serverPoints">0</strong>
+          <span id="serverGames">0 games</span>
+        </div>
+
+        <div class="match-state">
+          <strong id="activeChaseState">No chase being played</strong>
+          <span id="sideState">Server to play</span>
+          <span id="swapState">No swap due</span>
+          <span id="pointState">Tap a court region to lay a chase</span>
+          <button id="newSetup">New setup</button>
+        </div>
+
+        <div class="player-card" id="receiverCard">
+          <label for="receiverName" id="receiverLabel">Receiver</label>
+          <input id="receiverName" value="Receiver">
+          <strong id="receiverPoints">0</strong>
+          <span id="receiverGames">0 games</span>
+        </div>
+      </section>
+
+      <section class="court-panel" aria-label="Top-down court chase map">
+        <div class="court-toolbar">
+          <strong id="courtModeLabel">Service chases</strong>
+          <button id="toggleCourtMode">Show hazard end</button>
+        </div>
+
+        <div class="court-layout">
+          <div class="target-zone target-zone--left" aria-label="Dedan target">
+            <button class="target-button target-button--large" data-target="Dedan">Dedan</button>
+          </div>
+
+          <div class="court court--service" id="court">
+            <div class="court-axis">
+              <span id="courtStartLabel">Service end</span>
+              <span id="courtEndLabel">Receiving end</span>
+            </div>
+            <div class="court-diagram" id="courtDiagram" aria-label="Clickable chase regions"></div>
+          </div>
+
+          <div class="target-zone target-zone--right" aria-label="Winning targets">
+            <button class="target-button" data-target="Winning Gallery">Winning Gallery</button>
+            <button class="target-button" data-target="Grille">Grille</button>
+          </div>
+        </div>
+        <div class="chase-legend" id="chaseLegend" aria-label="Chase marker legend"></div>
+      </section>
+
+      <section class="controls" aria-label="Scoring controls">
+        <button class="point-button" id="pointServer">Point to Server</button>
+        <button class="point-button" id="pointReceiver">Point to Receiver</button>
+        <button id="viewSummary" disabled>View summary</button>
+        <button id="undo">Undo</button>
+        <button id="clearChases">Clear chases</button>
+      </section>
+
+      <section class="status-grid">
+        <div class="status-block">
+          <h2>Chases</h2>
+          <ol id="chaseList"></ol>
+        </div>
+        <div class="status-block">
+          <h2>Match Log</h2>
+          <ol id="matchLog"></ol>
+        </div>
+      </section>
+      </section>
+    </main>
+
+    <div class="summary-modal is-hidden" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <div class="summary-dialog">
+        <h2 id="summaryTitle">Match summary</h2>
+        <div class="summary-grid" id="matchSummary"></div>
+        <div class="summary-actions">
+          <button id="backToScoring">Back to scoring page</button>
+          <button id="summaryNewSetup">New setup</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
