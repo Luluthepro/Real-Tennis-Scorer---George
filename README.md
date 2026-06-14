@@ -22,6 +22,3 @@ Then visit:
 http://127.0.0.1:8000/
 ```
 
-## GitHub Pages
-
-This is a static site. After pushing the files to GitHub, enable Pages from the repository settings and choose the main branch root folder.
